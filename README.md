@@ -62,11 +62,36 @@ python -m pytest
 
 The tests use fake DNS answers and certificates, so they run without network access.
 
+## 2. Microsoft 365 offboarding
+
+`m365_offboarding/Invoke-M365Offboarding.ps1` offboards a leaving user in the safe order: block sign-in, revoke sessions, optional password reset and MFA removal, convert the mailbox to shared, give the manager access, set an automatic reply, hide from the address book, remove groups and distribution lists, and remove licences **last**.
+
+```powershell
+Install-Module Microsoft.Graph, ExchangeOnlineManagement -Scope CurrentUser
+
+# Dry run: prints every change, changes nothing
+.\m365_offboarding\Invoke-M365Offboarding.ps1 -UserPrincipalName jane@contoso.com -Manager tom@contoso.com -WhatIf
+```
+
+- Asks before every change (`ConfirmImpact = High`); `-WhatIf` changes nothing.
+- Writes a CSV report of every step: Done, Skipped, Failed or Manual.
+- Leaves dynamic groups and groups synced from on-premises AD for manual follow-up instead of guessing.
+- Works in Windows PowerShell 5.1 and PowerShell 7.
+
+Status: written against the Microsoft Graph and Exchange Online cmdlets; not yet run against a live tenant. Run it with `-WhatIf` first.
+
+## 3. Runbooks
+
+Step-by-step checklists for the tickets that come up most:
+
+- [Offboard a Microsoft 365 user](runbooks/m365-offboarding.md) (with the script or by hand in the admin centers)
+- [Reset MFA for a user who lost their phone](runbooks/mfa-reset.md) (Microsoft 365 and Google Workspace)
+- [Recover a locked admin account](runbooks/locked-admin-recovery.md) (Microsoft 365, Google Workspace, registrars)
+
 ## Roadmap
 
 - SSL checker for a list of hosts with an expiry report
-- Microsoft 365 offboarding runbook and script (disable sign-in, revoke sessions, convert mailbox to shared)
-- Runbooks: locked admin account recovery, adding a domain to Microsoft 365, Google Workspace to Microsoft 365 migration checklist
+- Runbooks: adding a domain to Microsoft 365, Google Workspace to Microsoft 365 migration checklist
 
 ## License
 
